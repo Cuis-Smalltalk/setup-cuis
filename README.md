@@ -37,6 +37,8 @@ Its exit code is the one the script passes to `Smalltalk quitPrimitive:`, so a s
   run: cuis -s RunTests.st
 ```
 
+Where `RunTests.st` is:
+
 ```smalltalk
 [ | stdout result |
 	stdout := StdIOWriteStream stdout.
