@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Installs Cuis Smalltalk from a ref of Cuis-Smalltalk-Dev and puts the `cuis` command in the PATH.
+# Installs the Cuis Smalltalk of a clone of Cuis-Smalltalk-Dev and puts the `cuis` command in the PATH.
 #
-# Expects the variables of a GitHub Actions runner (GITHUB_WORKSPACE, GITHUB_OUTPUT, GITHUB_PATH,
-# RUNNER_OS, RUNNER_ARCH, RUNNER_TEMP) and REF, the branch, tag or full commit hash to install.
+# Expects the clone in $GITHUB_WORKSPACE/Cuis-Smalltalk-Dev and the variables of a GitHub Actions
+# runner (GITHUB_WORKSPACE, GITHUB_OUTPUT, GITHUB_PATH, RUNNER_OS, RUNNER_ARCH, RUNNER_TEMP).
 
 set -euo pipefail
-
-readonly REPOSITORY_URL="https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev"
 
 fail() {
   echo "::error::$1" >&2
@@ -32,15 +30,6 @@ path_for_bash() {
   else
     echo "$1"
   fi
-}
-
-fetch_cuis() {
-  local a_directory="$1"
-
-  git init --quiet "$a_directory"
-  git -C "$a_directory" remote add origin "$REPOSITORY_URL"
-  git -C "$a_directory" fetch --quiet --depth 1 origin "$REF"
-  git -C "$a_directory" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
 }
 
 # The 32 bits image lives in CuisImage/32BitsImage/, so only the first level is searched.
@@ -108,7 +97,6 @@ install_cuis() {
   local commands_directory
 
   directory="$(path_for_bash "$GITHUB_WORKSPACE")/Cuis-Smalltalk-Dev"
-  fetch_cuis "$directory"
   image="$(image_in "$directory")"
   vm="$(vm_in "$directory")"
 

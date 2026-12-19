@@ -17,8 +17,12 @@ outputs:
 runs:
   using: "composite"
   steps:
+    - uses: actions/checkout@v7
+      with:
+        repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
+        ref: ${{ inputs.ref }}
+        path: Cuis-Smalltalk-Dev
+        persist-credentials: false
     - id: install
       run: bash "$GITHUB_ACTION_PATH/install.sh"
-      env:
-        REF: ${{ inputs.ref }}
       shell: bash
