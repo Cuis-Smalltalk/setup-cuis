@@ -1,0 +1,2 @@
+# The checkout on Windows runners must keep LF, or bash cannot run install.sh
+* text=auto eol=lf

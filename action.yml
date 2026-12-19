@@ -1,0 +1,24 @@
+name: "Setup Cuis"
+description: "It installs Cuis Smalltalk from a ref of Cuis-Smalltalk-Dev and adds the cuis command to the PATH"
+branding:
+  icon: "terminal"
+  color: "blue"
+inputs:
+  ref:
+    description: "The branch, tag or full commit hash of Cuis-Smalltalk-Dev to install"
+    default: "master"
+outputs:
+  image:
+    description: "The absolute path of the Cuis image"
+    value: ${{ steps.install.outputs.image }}
+  directory:
+    description: "The absolute path of the Cuis-Smalltalk-Dev clone"
+    value: ${{ steps.install.outputs.directory }}
+runs:
+  using: "composite"
+  steps:
+    - id: install
+      run: bash "$GITHUB_ACTION_PATH/install.sh"
+      env:
+        REF: ${{ inputs.ref }}
+      shell: bash

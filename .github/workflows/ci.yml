@@ -1,0 +1,73 @@
+name: CI
+on: push
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        ref: [master, e8b3b8f7405619012895230ea3aa9ae5035e9c97, "#BaseForCuis7.8"]
+        include:
+          - ref: e8b3b8f7405619012895230ea3aa9ae5035e9c97
+            expected-image: Cuis7.11-8442.image
+          - ref: "#BaseForCuis7.8"
+            expected-image: Cuis7.7-7976.image
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Cuis
+        id: setup
+        uses: ./
+        with:
+          ref: ${{ matrix.ref }}
+
+      - name: Assert that the image of the ref is installed
+        env:
+          IMAGE: ${{ steps.setup.outputs.image }}
+          EXPECTED_IMAGE: ${{ matrix.expected-image }}
+        run: |
+          [[ -f "$IMAGE" ]] || { echo "$IMAGE does not exist"; exit 1; }
+          [[ -z "$EXPECTED_IMAGE" || "$(basename "$IMAGE")" == "$EXPECTED_IMAGE" ]] || { echo "Expected $EXPECTED_IMAGE, but got $IMAGE"; exit 1; }
+        shell: bash
+
+      - name: Assert that cuis runs a script from bash
+        run: |
+          OUTPUT=$(cuis -s test/PrintGreeting.st)
+          echo "$OUTPUT"
+          [[ "$OUTPUT" == *"Hello from Cuis"* ]] || { echo "The script did not print its greeting"; exit 1; }
+        shell: bash
+
+      - name: Assert that cuis fails from bash when the script exits with 1
+        run: |
+          set +e
+          cuis -s test/ExitWithFailure.st
+          EXIT_CODE=$?
+          set -e
+          [[ "$EXIT_CODE" == 1 ]] || { echo "Expected exit code 1, but got $EXIT_CODE"; exit 1; }
+        shell: bash
+
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Cuis
+        uses: ./
+
+      - name: Assert that cuis runs a script from PowerShell
+        run: |
+          $output = cuis -s test/PrintGreeting.st
+          if ($LASTEXITCODE -ne 0) { Write-Output "Expected exit code 0, but got $LASTEXITCODE"; exit 1 }
+          Write-Output $output
+          if (-not ("$output" -like "*Hello from Cuis*")) { Write-Output "The script did not print its greeting"; exit 1 }
+        shell: pwsh
+
+      - name: Assert that cuis fails from PowerShell when the script exits with 1
+        run: |
+          cuis -s test/ExitWithFailure.st
+          if ($LASTEXITCODE -ne 1) { Write-Output "Expected exit code 1, but got $LASTEXITCODE"; exit 1 }
+          exit 0
+        shell: pwsh
