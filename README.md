@@ -22,6 +22,8 @@ This action installs [Cuis Smalltalk](https://cuis.st) from a ref of [Cuis-Small
 | `image`     | The absolute path of the Cuis image               |
 | `directory` | The absolute path of the Cuis-Smalltalk-Dev clone |
 
+The action also sets the `CUIS_DIRECTORY` environment variable to the absolute path of the clone, for the following steps.
+
 ## The `cuis` command
 
 `cuis` starts the VM without a window, with the installed image, and passes it its arguments. It installs the updates of the ref that are newer than the image before running them, as the launchers of Cuis-Smalltalk-Dev do. It works from bash on every runner and from PowerShell and cmd on Windows.
@@ -58,6 +60,6 @@ A script that never reaches `Smalltalk quitPrimitive:` (for example, an error ou
 
 ## Where Cuis is installed
 
-Cuis is cloned in `Cuis-Smalltalk-Dev`, inside `$GITHUB_WORKSPACE`, so the action goes after `actions/checkout`, which cleans the workspace. `Feature require:` looks for packages in the folder that contains Cuis-Smalltalk-Dev and in all its subfolders, so it finds the packages of your repository without further setup.
+Cuis is cloned in a hidden folder named after the workflow run, such as `.cuis-12345678901`, inside `$GITHUB_WORKSPACE`, so the action goes after `actions/checkout`, which cleans the workspace. That name keeps it from colliding with a folder of your repository: use `$CUIS_DIRECTORY` or the `directory` output to reach it. `Feature require:` looks for packages in the folder that contains the clone and in all its subfolders, so it finds the packages of your repository without further setup.
 
 The clone is left as an untracked folder in the workspace, and so is the `UserChanges` folder that Cuis writes in the working directory where `cuis` runs: keep that in mind if a later step commits, lists or archives the files of the workspace.

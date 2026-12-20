@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs the Cuis Smalltalk of a clone of Cuis-Smalltalk-Dev and puts the `cuis` command in the PATH.
 #
-# Expects the clone in $GITHUB_WORKSPACE/Cuis-Smalltalk-Dev and the variables of a GitHub Actions
-# runner (GITHUB_WORKSPACE, GITHUB_OUTPUT, GITHUB_PATH, RUNNER_OS, RUNNER_ARCH, RUNNER_TEMP).
+# Expects the clone in $GITHUB_WORKSPACE/$DIRECTORY_NAME and the variables of a GitHub Actions runner
+# (GITHUB_WORKSPACE, GITHUB_OUTPUT, GITHUB_ENV, GITHUB_PATH, RUNNER_OS, RUNNER_ARCH, RUNNER_TEMP).
 
 set -euo pipefail
 
@@ -96,7 +96,7 @@ install_cuis() {
   local vm
   local commands_directory
 
-  directory="$(path_for_bash "$GITHUB_WORKSPACE")/Cuis-Smalltalk-Dev"
+  directory="$(path_for_bash "$GITHUB_WORKSPACE")/$DIRECTORY_NAME"
   image="$(image_in "$directory")"
   vm="$(vm_in "$directory")"
 
@@ -111,6 +111,7 @@ install_cuis() {
   fi
   echo "image=$(path_for_the_runner "$image")" >>"$GITHUB_OUTPUT"
   echo "directory=$(path_for_the_runner "$directory")" >>"$GITHUB_OUTPUT"
+  echo "CUIS_DIRECTORY=$(path_for_the_runner "$directory")" >>"$GITHUB_ENV"
   echo "Cuis $(basename "$image") installed in $(path_for_the_runner "$directory")"
 }
 

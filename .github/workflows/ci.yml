@@ -32,6 +32,13 @@ jobs:
           [[ -z "$EXPECTED_IMAGE" || "$(basename "$IMAGE")" == "$EXPECTED_IMAGE" ]] || { echo "Expected $EXPECTED_IMAGE, but got $IMAGE"; exit 1; }
         shell: bash
 
+      - name: Assert that CUIS_DIRECTORY is the directory of the clone
+        env:
+          DIRECTORY: ${{ steps.setup.outputs.directory }}
+        run: |
+          [[ -n "$CUIS_DIRECTORY" && "$CUIS_DIRECTORY" == "$DIRECTORY" ]] || { echo "Expected CUIS_DIRECTORY to be $DIRECTORY, but got $CUIS_DIRECTORY"; exit 1; }
+        shell: bash
+
       - name: Assert that cuis runs a script from bash
         run: |
           OUTPUT=$(cuis -s test/PrintGreeting.st)

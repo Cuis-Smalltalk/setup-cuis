@@ -21,8 +21,10 @@ runs:
       with:
         repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
         ref: ${{ inputs.ref }}
-        path: Cuis-Smalltalk-Dev
+        path: .cuis-${{ github.run_id }}
         persist-credentials: false
     - id: install
       run: bash "$GITHUB_ACTION_PATH/install.sh"
       shell: bash
+      env:
+        DIRECTORY_NAME: .cuis-${{ github.run_id }}
