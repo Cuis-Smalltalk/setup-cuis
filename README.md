@@ -11,7 +11,7 @@ This action installs [Cuis Smalltalk](https://cuis.st) from a ref of [Cuis-Small
   with:
     # Branch, tag or full commit hash of Cuis-Smalltalk-Dev. Default: master
     # A commit hash must be the full one: short hashes cannot be fetched.
-    ref: BaseForCuis7.8
+    ref: BaseForCuis7.10
 ```
 
 ## Outputs

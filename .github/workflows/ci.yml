@@ -6,12 +6,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
-        ref: [master, e8b3b8f7405619012895230ea3aa9ae5035e9c97, BaseForCuis7.8]
+        ref: [master, e8b3b8f7405619012895230ea3aa9ae5035e9c97, BaseForCuis7.10]
         include:
           - ref: e8b3b8f7405619012895230ea3aa9ae5035e9c97
             expected-image: Cuis7.11-8442.image
-          - ref: BaseForCuis7.8
-            expected-image: Cuis7.7-7976.image
+          - ref: BaseForCuis7.10
+            expected-image: Cuis7.9-8441.image
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
