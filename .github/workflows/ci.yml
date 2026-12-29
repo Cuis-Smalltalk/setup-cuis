@@ -9,34 +9,25 @@ jobs:
         ref: [master, e8b3b8f7405619012895230ea3aa9ae5035e9c97, BaseForCuis7.10]
         include:
           - ref: e8b3b8f7405619012895230ea3aa9ae5035e9c97
-            expected-image: Cuis7.11-8442.image
+            expected-version: Cuis7.11-8442
           - ref: BaseForCuis7.10
-            expected-image: Cuis7.9-8441.image
+            expected-version: Cuis7.9-8441
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Cuis
-        id: setup
         uses: ./
         with:
           ref: ${{ matrix.ref }}
 
-      - name: Assert that the image of the ref is installed
+      - name: Assert that the version of the ref is installed
         env:
-          IMAGE: ${{ steps.setup.outputs.image }}
-          EXPECTED_IMAGE: ${{ matrix.expected-image }}
+          EXPECTED_VERSION: ${{ matrix.expected-version }}
         run: |
-          [[ -f "$IMAGE" ]] || { echo "$IMAGE does not exist"; exit 1; }
-          [[ -z "$EXPECTED_IMAGE" || "$(basename "$IMAGE")" == "$EXPECTED_IMAGE" ]] || { echo "Expected $EXPECTED_IMAGE, but got $IMAGE"; exit 1; }
-        shell: bash
-
-      - name: Assert that CUIS_DIRECTORY is the directory of the clone
-        env:
-          DIRECTORY: ${{ steps.setup.outputs.directory }}
-        run: |
-          [[ -n "$CUIS_DIRECTORY" && "$CUIS_DIRECTORY" == "$DIRECTORY" ]] || { echo "Expected CUIS_DIRECTORY to be $DIRECTORY, but got $CUIS_DIRECTORY"; exit 1; }
+          VERSION=$(cuisenv version)
+          [[ -z "$EXPECTED_VERSION" || "$VERSION" == "$EXPECTED_VERSION" ]] || { echo "Expected $EXPECTED_VERSION, but got $VERSION"; exit 1; }
         shell: bash
 
       - name: Assert that cuis runs a script from bash
@@ -53,6 +44,42 @@ jobs:
           EXIT_CODE=$?
           set -e
           [[ "$EXIT_CODE" == 1 ]] || { echo "Expected exit code 1, but got $EXIT_CODE"; exit 1; }
+        shell: bash
+
+      - name: Assert that the VM runs headless, and without sound on Linux, when the workflow does not set VMOPT
+        run: |
+          # The workflow does not set VMOPT.
+          # A script that prints the options its VM received is run with the cuis command.
+          # It prints -vm-display-null and -vm-sound-null on Linux, and -headless on macOS and Windows.
+          OUTPUT=$(cuis -s test/PrintVMOptions.st)
+          echo "$OUTPUT"
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            [[ "$OUTPUT" == *"<-vm-display-null>"* && "$OUTPUT" == *"<-vm-sound-null>"* ]] || { echo "Expected the VM to receive -vm-display-null and -vm-sound-null"; exit 1; }
+          else
+            [[ "$OUTPUT" == *"<-headless>"* ]] || { echo "Expected the VM to receive -headless"; exit 1; }
+          fi
+        shell: bash
+
+  test-vmopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VMOPT: "-vm-display-null -stackpages 100"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Cuis
+        uses: ./
+
+      - name: Assert that the VM receives the VMOPT of the job instead of the default
+        run: |
+          # The job sets VMOPT to "-vm-display-null -stackpages 100".
+          # A script that prints the options its VM received is run with the cuis command.
+          # It prints -vm-display-null, -stackpages and 100, and it does not print -vm-sound-null.
+          OUTPUT=$(cuis -s test/PrintVMOptions.st)
+          echo "$OUTPUT"
+          [[ "$OUTPUT" == *"<-vm-display-null>"* && "$OUTPUT" == *"<-stackpages>"* && "$OUTPUT" == *"<100>"* ]] || { echo "Expected the VM to receive -vm-display-null, -stackpages and 100"; exit 1; }
+          [[ "$OUTPUT" != *"<-vm-sound-null>"* ]] || { echo "Expected the VM not to receive -vm-sound-null"; exit 1; }
         shell: bash
 
   test-windows:

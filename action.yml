@@ -1,30 +1,25 @@
 name: "Setup Cuis"
-description: "It installs Cuis Smalltalk from a ref of Cuis-Smalltalk-Dev and adds the cuis command to the PATH"
+description: "It installs cuisenv and the Cuis Smalltalk of the project, and adds the cuis and cuisenv commands to the PATH"
 branding:
   icon: "terminal"
   color: "blue"
 inputs:
   ref:
-    description: "The branch, tag or full commit hash of Cuis-Smalltalk-Dev to install"
-    default: "master"
-outputs:
-  image:
-    description: "The absolute path of the Cuis image"
-    value: ${{ steps.install.outputs.image }}
-  directory:
-    description: "The absolute path of the Cuis-Smalltalk-Dev clone"
-    value: ${{ steps.install.outputs.directory }}
+    description: "The branch, tag or full commit hash of Cuis-Smalltalk-Dev to install. By default, the one in .cuis-version or, without that file, the latest"
 runs:
   using: "composite"
   steps:
     - uses: actions/checkout@v7
       with:
-        repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
-        ref: ${{ inputs.ref }}
-        path: .cuis-${{ github.run_id }}
+        repository: Cuis-Smalltalk/cuisenv
+        ref: v0.5.0
+        path: .cuis/cuisenv
         persist-credentials: false
-    - id: install
-      run: bash "$GITHUB_ACTION_PATH/install.sh"
+    - run: |
+        echo "$GITHUB_WORKSPACE/.cuis/cuisenv/bin" >> "$GITHUB_PATH"
+        echo "VMOPT=${VMOPT:-$DEFAULT_VMOPT}" >> "$GITHUB_ENV"
+        .cuis/cuisenv/bin/cuisenv use "$REF"
       shell: bash
       env:
-        DIRECTORY_NAME: .cuis-${{ github.run_id }}
+        REF: ${{ inputs.ref }}
+        DEFAULT_VMOPT: ${{ runner.os == 'Linux' && '-vm-display-null -vm-sound-null' || '-headless' }}
