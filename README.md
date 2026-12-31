@@ -12,6 +12,8 @@ This action installs [cuisenv](https://github.com/Cuis-Smalltalk/cuisenv) and th
     # Branch, tag or full commit hash of Cuis-Smalltalk-Dev. Default: the one in .cuis-version or, without that file, the latest
     # A commit hash must be the full one: short hashes cannot be fetched.
     ref: BaseForCuis7.10
+    # Version of cuisenv. Default: the latest
+    cuisenv-version: 0.6.0
 ```
 
 It goes after `actions/checkout`, which cleans the workspace where Cuis is installed.

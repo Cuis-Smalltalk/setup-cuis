@@ -6,13 +6,22 @@ branding:
 inputs:
   ref:
     description: "The branch, tag or full commit hash of Cuis-Smalltalk-Dev to install. By default, the one in .cuis-version or, without that file, the latest"
+  cuisenv-version:
+    description: "The version of cuisenv to install. By default, the latest"
 runs:
   using: "composite"
   steps:
+    - id: cuisenv
+      run: |
+        VERSION=${VERSION:-$(git ls-remote --tags --refs --sort=-version:refname https://github.com/Cuis-Smalltalk/cuisenv.git 'v*' | sed -n '1s|.*/v||p')}
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      shell: bash
+      env:
+        VERSION: ${{ inputs.cuisenv-version }}
     - uses: actions/checkout@v7
       with:
         repository: Cuis-Smalltalk/cuisenv
-        ref: v0.5.0
+        ref: v${{ steps.cuisenv.outputs.version }}
         path: .cuis/cuisenv
         persist-credentials: false
     - run: |
